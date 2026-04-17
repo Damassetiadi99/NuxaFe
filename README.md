@@ -53,20 +53,5 @@ Output build berada di folder `dist/monitoring-dashboard`.
 	- Badge status kontras dan mudah dikenali.
 	- Layout responsif untuk desktop maupun mobile.
 
-## Evidence
 
-Tambahkan salah satu bukti berikut sebelum submission final:
 
-1. Video demo maksimal 2 menit (direkomendasikan) yang memperlihatkan:
-	- Service status berubah otomatis tiap 15 detik.
-	- Klik service menampilkan log stream.
-	- Simulasi error 404 dan 500 dari dropdown Error Simulation.
-2. Atau screenshot minimal 3 gambar:
-	- Dashboard utama (normal mode).
-	- Detail log stream service.
-	- Tampilan error state 404/500.
-
-Catatan submission:
-
-1. Pastikan repository sudah public di GitHub/GitLab.
-2. Sertakan link repository public saat mengirimkan hasil.
