@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+	body {
+		@apply m-0 min-h-screen bg-stone-200 text-slate-900 antialiased;
+		background-image: radial-gradient(circle at 5% 15%, #f8f5ea 0%, #efe8d2 40%, #e7dcc6 100%);
+		font-family: "Trebuchet MS", "Gill Sans", sans-serif;
+	}
+}

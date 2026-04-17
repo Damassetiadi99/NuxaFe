@@ -1,0 +1,124 @@
+<main class="relative mx-auto grid min-h-screen w-full max-w-7xl gap-3 overflow-hidden px-2 pb-4 pt-3 sm:gap-4 sm:px-3 sm:pb-6 sm:pt-4 md:px-6 md:pt-8">
+  <div class="pointer-events-none absolute -left-14 top-10 h-40 w-40 rounded-full bg-cyan-500/25 blur-3xl"></div>
+  <div class="pointer-events-none absolute -right-10 top-28 h-52 w-52 rounded-full bg-amber-400/20 blur-3xl"></div>
+
+  <header class="relative z-10 rounded-2xl border border-white/40 bg-white/55 p-3 shadow-xl shadow-slate-800/10 backdrop-blur sm:p-4 md:p-5">
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="m-0 text-xs uppercase tracking-[0.2em] text-slate-500">Service Reliability Initiative</p>
+        <h1 class="my-1 text-xl font-bold leading-tight text-slate-900 sm:text-2xl md:text-4xl">Centralized Monitoring Command Center</h1>
+        <p class="m-0 text-sm text-slate-600">Live observability for faster Mean Time to Discovery across critical services.</p>
+      </div>
+
+      <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end">
+        <label class="grid w-full gap-1 text-xs uppercase tracking-wider text-slate-600 sm:w-auto">
+          Error Simulation
+          <select
+            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm sm:w-auto"
+            [ngModel]="(errorMode$ | async) ?? 'none'"
+            (ngModelChange)="setErrorMode($event)"
+          >
+            <option *ngFor="let mode of errorModeOptions" [value]="mode">
+              {{ mode === 'none' ? 'Normal' : ('Force ' + mode) }}
+            </option>
+          </select>
+        </label>
+        <button
+          class="w-full rounded-xl border border-sky-700 bg-gradient-to-r from-sky-800 to-cyan-700 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-cyan-700/30 transition hover:from-sky-700 hover:to-cyan-600 sm:w-auto"
+          type="button"
+          (click)="refreshNow()"
+        >
+          Refresh Now
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="relative z-10 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4" *ngIf="summary$ | async as summary">
+    <article class="rounded-2xl border border-white/30 bg-gradient-to-br from-sky-900 to-sky-700 p-4 text-center text-slate-50 shadow-lg shadow-sky-900/25">
+      <p class="m-0 text-[11px] tracking-[0.14em]">TOTAL SERVICES</p>
+      <strong class="text-3xl md:text-4xl">{{ summary.total }}</strong>
+    </article>
+    <article class="rounded-2xl border border-white/30 bg-gradient-to-br from-emerald-900 to-emerald-700 p-4 text-center text-slate-50 shadow-lg shadow-emerald-900/25">
+      <p class="m-0 text-[11px] tracking-[0.14em]">UP</p>
+      <strong class="text-3xl md:text-4xl">{{ summary.up }}</strong>
+    </article>
+    <article class="rounded-2xl border border-white/30 bg-gradient-to-br from-amber-900 to-amber-700 p-4 text-center text-slate-50 shadow-lg shadow-amber-900/25">
+      <p class="m-0 text-[11px] tracking-[0.14em]">WARNING</p>
+      <strong class="text-3xl md:text-4xl">{{ summary.warning }}</strong>
+    </article>
+    <article class="rounded-2xl border border-white/30 bg-gradient-to-br from-rose-900 to-rose-700 p-4 text-center text-slate-50 shadow-lg shadow-rose-900/25">
+      <p class="m-0 text-[11px] tracking-[0.14em]">DOWN</p>
+      <strong class="text-3xl md:text-4xl">{{ summary.down }}</strong>
+    </article>
+  </section>
+
+  <section class="relative z-10 grid gap-3 sm:gap-4 lg:grid-cols-[0.95fr_1.2fr]" *ngIf="servicesVm$ | async as vm">
+    <aside class="rounded-2xl border border-white/10 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800 p-3 text-slate-100 shadow-2xl shadow-slate-900/40 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="m-0 text-xl font-semibold tracking-wide">Service List</h2>
+        <small class="rounded-full bg-cyan-400/10 px-3 py-1 text-xs text-cyan-200" *ngIf="vm.lastUpdated">Updated {{ vm.lastUpdated | date: 'mediumTime' }}</small>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wider text-slate-300">
+        <span class="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-1">UP {{ (summary$ | async)?.up }}</span>
+        <span class="rounded-full border border-amber-400/30 bg-amber-500/10 px-2 py-1">WARN {{ (summary$ | async)?.warning }}</span>
+        <span class="rounded-full border border-rose-400/30 bg-rose-500/10 px-2 py-1">DOWN {{ (summary$ | async)?.down }}</span>
+      </div>
+
+      <div *ngIf="vm.error" class="my-3 rounded-xl border border-red-400/60 bg-red-500/15 p-3 text-sm text-red-100">{{ vm.error }}</div>
+
+      <div class="mt-3 hidden grid-cols-[minmax(170px,1fr)_110px_120px] gap-2 border-b border-slate-700/70 px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 md:grid">
+        <span>Service</span>
+        <span class="text-center">Status</span>
+        <span class="text-right">Heartbeat</span>
+      </div>
+
+      <div class="mt-3 grid max-h-[58vh] gap-2 overflow-auto pr-1 sm:max-h-[62vh]" *ngIf="vm.services.length; else emptyState">
+        <button
+          class="grid w-full grid-cols-1 gap-2 rounded-xl border border-slate-700 bg-slate-900/75 p-3 text-left transition hover:-translate-y-[1px] hover:border-cyan-300 hover:bg-slate-900 md:grid-cols-[minmax(170px,1fr)_110px_120px]"
+          *ngFor="let service of vm.services; trackBy: trackById"
+          [ngClass]="[(selectedService$ | async)?.id === service.id ? 'border-cyan-300 ring-1 ring-cyan-300/40' : '', serviceRowClass(service.status)]"
+          (click)="selectService(service.id)"
+          type="button"
+        >
+          <div>
+            <strong class="text-sm md:text-base">{{ service.name }}</strong>
+            <span class="mt-0.5 inline-flex rounded-md bg-slate-700/60 px-2 py-0.5 text-[11px] text-slate-200">{{ service.version }}</span>
+          </div>
+          <span class="justify-self-center self-center w-fit rounded-full border px-3 py-1 text-center text-xs font-bold tracking-wide" [ngClass]="statusPillClass(service.status)">{{ service.status }}</span>
+          <span class="self-center text-left font-mono text-xs text-slate-300 md:text-right">{{ service.lastHeartbeat | date: 'mediumTime' }}</span>
+        </button>
+      </div>
+    </aside>
+
+    <article class="rounded-2xl border border-white/10 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800 p-3 text-slate-100 shadow-2xl shadow-slate-900/40 sm:p-4" *ngIf="selectedService$ | async as service">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="m-0 text-lg font-semibold tracking-wide sm:text-xl md:text-2xl">{{ service.name }}</h2>
+        <span class="w-fit rounded-full border px-3 py-1 text-sm font-bold tracking-wide" [ngClass]="statusPillClass(service.status)">{{ service.status }}</span>
+      </div>
+      <p class="mt-2 text-sm text-slate-300">Version {{ service.version }} | Last heartbeat {{ service.lastHeartbeat | date: 'medium' }}</p>
+
+      <section class="mt-4" *ngIf="logsVm$ | async as logsVm">
+        <div class="mb-2 flex items-center justify-between">
+          <h3 class="m-0 text-lg font-semibold">Log Stream</h3>
+          <span class="rounded-full bg-slate-700/70 px-2 py-1 text-[11px] text-slate-200">Live</span>
+        </div>
+        <p *ngIf="logsVm.loading" class="mt-2 text-sm text-slate-300">Mengambil log terbaru...</p>
+        <p *ngIf="logsVm.error" class="my-3 rounded-xl border border-red-400/60 bg-red-500/15 p-3 text-sm text-red-100">{{ logsVm.error }}</p>
+
+        <ul class="mt-2 grid gap-2" *ngIf="!logsVm.loading && logsVm.logs.length">
+          <li class="grid grid-cols-1 gap-2 rounded-xl border border-slate-700 bg-slate-900/45 p-3 transition hover:border-slate-500 md:grid-cols-[auto_auto_1fr]" *ngFor="let log of logsVm.logs">
+            <span class="text-xs text-slate-300">{{ log.timestamp | date: 'mediumTime' }}</span>
+            <span class="text-xs font-bold tracking-wide" [ngClass]="logLevelClass(log.level)">{{ log.level }}</span>
+            <span class="break-words text-sm leading-relaxed">{{ log.message }}</span>
+          </li>
+        </ul>
+      </section>
+    </article>
+  </section>
+
+  <ng-template #emptyState>
+    <div class="rounded-xl border border-dashed border-slate-500/60 p-4 text-sm text-slate-300">Belum ada data service yang tersedia.</div>
+  </ng-template>
+</main>
