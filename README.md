@@ -11,7 +11,9 @@ Dashboard ini dibuat untuk technical test Frontend Engineer dengan tujuan mening
 - FE-only Mock API: seluruh endpoint dimock menggunakan Angular HTTP Interceptor.
 
 ## Menjalankan Aplikasi
-
+click link below
+nuxa-fe.vercel.app 
+or follow this rules
 1. Install dependency:
 
 ```bash
@@ -37,6 +39,7 @@ npm run build
 ```
 
 Output build berada di folder `dist/monitoring-dashboard`.
+
 
 ## The Why (Architectural Choices)
 
